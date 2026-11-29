@@ -2,158 +2,281 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Obsidian Taskbar 755x128</title>
+  <meta name="viewport" content="width=755, initial-scale=1.0">
+  <title>Taskbar 755x128</title>
   <style>
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 755px;
-      height: 128px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #000000;
-      border-radius: 24px;
-      font-family: system-ui, -apple-system, sans-serif;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
+      background-color: #1e2127;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     .taskbar {
-      padding: 14px 44px; /* Veel breder en ruimer */
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
-      gap: 28px; /* Ruimere afstand tussen alle knoppen */
-      border-radius: 30px;
-      background-color: #545460;
-      border: 1px solid #8a8a98;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: linear-gradient(180deg, #252830 0%, #1d2026 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .taskbar-item {
-      position: relative;
-      width: 62px; /* Grotere knoppen voor VR */
-      height: 62px;
-      border-radius: 18px;
-      background-color: #70707e;
+    /* Startknop links */
+    .start-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background-color: #2b2f38;
+      border: 1px solid rgba(255, 255, 255, 0.06);
       display: flex;
+      align-items: center;
       justify-content: center;
-      align-items: center;
-      color: #ffffff;
-      text-decoration: none;
       cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+      transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
-    .taskbar-item svg {
-      width: 29px; /* Grotere iconen */
-      height: 29px;
+    .start-btn:hover {
+      background-color: #343944;
     }
 
-    .taskbar-item:hover {
-      transform: translateY(-4px) scale(1.06);
-      background-color: #888896;
+    .start-btn:active {
+      transform: scale(0.96);
     }
 
-    /* Actief stipje */
-    .taskbar-item.active::after {
-      content: '';
+    .win-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 11px);
+      grid-template-rows: repeat(2, 11px);
+      gap: 3px;
+    }
+
+    .win-grid span {
+      background-color: #38bdf8;
+      border-radius: 2px;
+    }
+
+    /* App-dock in het midden */
+    .app-dock {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background-color: rgba(18, 20, 24, 0.55);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .app-item {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background-color: #272b33;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .app-item:hover {
+      background-color: #303540;
+    }
+
+    .app-item.active {
+      background-color: #243440;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .app-item.active::after {
+      content: "";
       position: absolute;
-      bottom: -8px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: #ffffff;
+      bottom: 6px;
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      background-color: #38bdf8;
     }
 
-    .divider {
-      width: 1px;
-      height: 42px;
-      background: #9696a4;
-      margin: 0 10px;
+    .app-item svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 1.8;
+      fill: none;
     }
 
-    /* Smooth pop-up animatie via scale + translateY (geen opacity-bleed) */
-    .taskbar-item::before {
-      content: attr(data-tooltip);
-      position: absolute;
-      top: -32px;
-      padding: 5px 12px;
-      border-radius: 8px;
-      background-color: #545460;
-      border: 1px solid #8a8a98;
-      color: #fff;
-      font-size: 13px;
+    .app-label {
+      font-size: 12px;
       font-weight: 500;
-      white-space: nowrap;
-      pointer-events: none;
-      
-      /* Beginstaat: ingeklapt (0) en iets lager */
-      transform: translateY(8px) scale(0);
-      transform-origin: bottom center;
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color: #cbd5e1;
+      letter-spacing: 0.2px;
     }
 
-    .taskbar-item:hover::before {
-      /* Eindstaat: veert vloeiend omhoog naar ware grootte */
-      transform: translateY(0) scale(1);
+    .app-item.active .app-label {
+      color: #f8fafc;
+    }
+
+    /* Systeemvak & Klok rechts */
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .tray-pill {
+      height: 52px;
+      padding: 0 16px;
+      border-radius: 14px;
+      background-color: #272b33;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .tray-pill:hover {
+      background-color: #303540;
+    }
+
+    .tray-pill svg {
+      width: 20px;
+      height: 20px;
+      stroke: #cbd5e1;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .clock-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 82px;
+    }
+
+    .clock-time {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
 <body>
+  <div class="taskbar">
+    <!-- Startknop -->
+    <button class="start-btn" title="Start">
+      <div class="win-grid">
+        <span></span><span></span>
+        <span></span><span></span>
+      </div>
+    </button>
 
-  <nav class="taskbar" id="obsTaskbar" aria-label="Obsidian Taskbar">
-    <!-- Home -->
-    <a href="obsidian://open?file=Home" class="taskbar-item active" data-tooltip="Home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    </a>
+    <!-- App-icoontjes -->
+    <div class="app-dock">
+      <div class="app-item active" onclick="toggleActive(this)">
+        <svg viewBox="0 0 24 24" stroke="#eab308">
+          <path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="app-label">Files</span>
+      </div>
 
-    <!-- Daily Note -->
-    <a href="obsidian://daily" class="taskbar-item" data-tooltip="Daily Note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-    </a>
+      <div class="app-item active" onclick="toggleActive(this)">
+        <svg viewBox="0 0 24 24" stroke="#38bdf8">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"/>
+        </svg>
+        <span class="app-label">Web</span>
+      </div>
 
-    <!-- Search -->
-    <a href="obsidian://search" class="taskbar-item" data-tooltip="Zoeken">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    </a>
+      <div class="app-item" onclick="toggleActive(this)">
+        <svg viewBox="0 0 24 24" stroke="#4ade80">
+          <polyline points="4 17 10 11 4 5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="12" y1="19" x2="20" y2="19" stroke-linecap="round"/>
+        </svg>
+        <span class="app-label">Term</span>
+      </div>
 
-    <!-- New Note -->
-    <a href="obsidian://new" class="taskbar-item" data-tooltip="Nieuwe Notitie">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" x2="12" y1="18" y2="12"/><line x1="9" x2="15" y1="15" y2="15"/></svg>
-    </a>
+      <div class="app-item" onclick="toggleActive(this)">
+        <svg viewBox="0 0 24 24" stroke="#f472b6">
+          <polygon points="6 4 20 12 6 20 6 4" stroke-linejoin="round"/>
+        </svg>
+        <span class="app-label">Media</span>
+      </div>
 
-    <div class="divider"></div>
+      <div class="app-item" onclick="toggleActive(this)">
+        <svg viewBox="0 0 24 24" stroke="#a78bfa">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+        <span class="app-label">Setup</span>
+      </div>
+    </div>
 
-    <!-- Settings -->
-    <a href="obsidian://open?setting" class="taskbar-item" data-tooltip="Instellingen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    </a>
-  </nav>
+    <!-- Systeemvak en klok -->
+    <div class="right-section">
+      <div class="tray-pill" title="Netwerk & Geluid">
+        <!-- Wifi -->
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12.55a11 11 0 0114.08 0M1.42 9a16 16 0 0121.16 0M8.53 16.11a6 6 0 016.95 0M12 20h.01" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <!-- Volume -->
+        <svg viewBox="0 0 24 24">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke-linejoin="round"/>
+          <path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="clock-box">
+        <div class="clock-time" id="clock-time">14:00</div>
+        <div class="clock-date" id="clock-date">29-11-2026</div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const items = document.querySelectorAll('.taskbar-item');
+    function toggleActive(el) {
+      el.classList.toggle('active');
+    }
 
-    items.forEach(item => {
-      item.addEventListener('click', function () {
-        items.forEach(i => i.classList.remove('active'));
-        this.classList.add('active');
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const year = now.getFullYear();
 
-        this.style.transform = 'scale(0.94)';
-        setTimeout(() => {
-          this.style.transform = '';
-        }, 120);
+      document.getElementById('clock-time').textContent = `${hours}:${minutes}`;
+      document.getElementById('clock-date').textContent = `${day}-${month}-${year}`;
+    }
 
-        const targetUri = this.getAttribute('href');
-        if (targetUri && targetUri.startsWith('obsidian://')) {
-          window.location.href = targetUri;
-        }
-      });
-    });
+    updateClock();
+    setInterval(updateClock, 1000);
   </script>
-
 </body>
 </html>
